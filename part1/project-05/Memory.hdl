@@ -1,0 +1,34 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: Memory.hdl
+/**
+ * Complete address space of the computer’s data memory,
+ * including RAM, screen memory map, and keyboard memory map.
+ * Outputs the value of the memory location specified by address.
+ * If (load==1), the in value is loaded into the memory location specified by address.
+ * Addressing space rules:
+ * Only the lower 16K+8K+1 words of the memory are used:
+ * Access to address 0 to 16383 (0x0000 to 0x3FFF) results in accessing the RAM;
+ * Access to address 16384 to 24575 (0x4000 to 0x5FFF) results in accessing 
+ * the Screen memory map;
+ * Access to address 24576 (0x6000) results in accessing the Keyboard memory map.
+ * Access to any address > 24576 (0x6000) results in the output zero.
+ */ 
+
+CHIP Memory {
+    IN in[16], load, address[15];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+    DMux4Way(in=load, sel=address[13..14], a=ramLoad1, b=ramLoad2, c=screenLoad, d=none);
+    
+    Or(a=ramLoad1, b=ramLoad2, out=ramLoad);
+
+    RAM16K(in=in, load=ramLoad, address=address[0..13], out=ramOutput);
+    Screen(in=in, load=screenLoad, address=address[0..12], out=screenOutput);
+    Keyboard(out=keyboardOutput);
+
+    Mux4Way16(a=ramOutput, b=ramOutput, c=screenOutput, d=keyboardOutput, sel=address[13..14], out=out);
+}
